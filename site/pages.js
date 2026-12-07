@@ -1,6 +1,7 @@
 /*
   Alle pagina's van de site. Een nieuwe pagina toevoegen = een nieuw blok in deze lijst.
   "placeholder: true" zet het label "voorbeeldtekst" op de pagina tot de echte tekst erin staat.
+  "next: <id>" = na deze pagina komt altijd die pagina, welke kant je ook op veegt.
   Soorten (type): bio, platform, podcast, boek, club, agenda, contact, social, video, game.
 */
 window.PAGES = [
@@ -102,6 +103,16 @@ window.PAGES = [
     bg: "#f5f1e8", fg: "#111111", accent: "#ff5a36",
     text: "Voor boekingen, kritiek of complimenten.",
     email: "contact@studiodario.nl",
+  },
+  {
+    id: "boekenclub-december", type: "video",
+    bg: "#000000", fg: "#ffffff",
+    title: "Boekenclub de Zachte Kern, december: Afwijzing",
+    video: "media/boekenclub-december.mp4", poster: "img/boekenclub-december-poster.jpg",
+    account: "dariogoldbach", profile: "https://www.tiktok.com/@dariogoldbach", avatar: "img/avatar.jpg",
+    caption: "Dit is het k*tste boek wat ik ooit heb gelezen 📚",
+    // Na deze video komt altijd de Boekenclub-pagina, welke kant je ook op veegt.
+    next: "boekenclub",
   },
   {
     id: "voorlezen", type: "video",

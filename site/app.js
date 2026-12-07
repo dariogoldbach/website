@@ -1256,12 +1256,22 @@
   var state = { current: null, busy: false, locked: null, seen: {}, bag: [], back: null };
   // Net te ver geveegd? Eén keer direct terug de weg die je kwam brengt je naar de vorige pagina.
   var OPP = { up: "down", down: "up", left: "right", right: "left" };
+  // Heeft de huidige pagina een vaste opvolger (next: "<id>"), dan komt die altijd, welke kant je ook op veegt.
+  function forcedNext() {
+    var id = state.current && state.current.page.next;
+    return id ? PAGES.filter(function (p) { return p.id === id; })[0] || null : null;
+  }
+  function wantsBack(d) { return !forcedNext() && !!(state.back && state.back.dir === d); }
   function nextFor(d) {
-    var back = !!(state.back && state.back.dir === d);
+    var forced = forcedNext();
+    if (forced) { var f = make(forced); f._back = false; f._forced = true; return f; }
+    var back = wantsBack(d);
     var c = make(back ? state.back.page : pick());
     c._back = back;
     return c;
   }
+  // Een niet gebruikte kaart: zelf gekozen pagina's terug in de zak (vaste opvolgers en terugwegen niet).
+  function unpick(c) { if (!c._back && !c._forced) state.bag.push(c.page); }
   // Vooraf geladen video's, buiten beeld geparkeerd.
   // Een vaste set van vijf video-spelers die steeds opnieuw gebruikt worden (alleen de bron wisselt).
   // Op de iPhone mag een speler pas met geluid spelen als hij één keer tijdens een tik is gestart;
@@ -1398,7 +1408,9 @@
     hideHint();
     var v = VEC[d], W = frame.clientWidth, H = frame.clientHeight;
     var old = state.current;
-    if (next && next._back && !(state.back && state.back.dir === d)) next._back = false;
+    if (next && next._back && !wantsBack(d)) next._back = false;
+    // Vaste opvolger getoond: uit de zak halen, zodat hij niet zo meteen nog een keer langskomt.
+    if (next && next._forced) state.bag = state.bag.filter(function (p) { return p !== next.page; });
     if (!next) {
       next = nextFor(d);
       setPos(next.el, -v[0] * W, -v[1] * H, false);
@@ -1462,9 +1474,9 @@
     }
     // Welke pagina eraan komt hangt af van de richting: terug de weg die je kwam is de vorige pagina.
     var dir = drag.axis === "x" ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
-    var wantBack = !!(state.back && state.back.dir === dir);
+    var wantBack = wantsBack(dir);
     if (!drag.next || drag.next._back !== wantBack) {
-      if (drag.next) { if (!drag.next._back) state.bag.push(drag.next.page); drop(drag.next); }
+      if (drag.next) { unpick(drag.next); drop(drag.next); }
       drag.next = nextFor(dir);
       frame.appendChild(drag.next.el);
     }
@@ -1502,7 +1514,7 @@
       setPos(state.current.el, 0, 0, true);
       var W = frame.clientWidth, H = frame.clientHeight, sign = dist < 0 ? 1 : -1;
       setPos(d.next.el, d.axis === "x" ? sign * W : 0, d.axis === "y" ? sign * H : 0, true);
-      if (!d.next._back) state.bag.push(d.next.page);
+      unpick(d.next);
       setTimeout(function () { drop(d.next); state.current.el.classList.remove("moving"); state.busy = false; }, 360);
     }
   }
