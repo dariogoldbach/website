@@ -84,9 +84,10 @@ window.PAGES = [
     bg: "#111111", fg: "#f5f1e8", accent: "#ff5a36",
     // Een optreden verdwijnt vanzelf zodra het afgelopen is (end, Nederlandse tijd); zonder optredens verdwijnt de hele pagina.
     items: [
-      { end: "2026-12-12T01:00:00+01:00", tag: "Radio", when: "Vrijdag 11 dec | 22:00 - 01:00", what: "The Beat Column", where: "NPO 3FM" },
-      { end: "2026-12-29T21:30:00+01:00", tag: "Community", when: "Dinsdag 29 dec | 20:00 - 21:30", what: "Boekenclub de Zachte Kern", where: "hito, Scheveningen" },
       { end: "2027-02-07T23:59:00+01:00", tag: "Een nieuw boek", when: "4 jan - 7 feb", what: "Schrijfretraite", where: "Hoi An, Vietnam" },
+      { end: "2027-02-25T21:30:00+01:00", tag: "Community", when: "Donderdag 25 feb | 20:00 - 21:30", what: "Boekenclub de Zachte Kern", where: "hito, Scheveningen" },
+      { end: "2027-07-04T23:59:00+02:00", tag: "Festival", when: "2 - 4 jul", what: "Wilde Weide", where: "Kraggenburg" },
+      { end: "2027-08-22T23:59:00+02:00", tag: "Festival", when: "20 - 22 aug", what: "Lowlands", where: "Biddinghuizen" },
     ],
   },
   {
