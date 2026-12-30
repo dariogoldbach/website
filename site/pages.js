@@ -113,12 +113,12 @@ window.PAGES = [
     caption: "2026: erg of mnu? 🤷‍♂️",
   },
   {
-    id: "boekenclub-december", type: "video",
+    id: "boekenclub-video", type: "video",
     bg: "#000000", fg: "#ffffff",
-    title: "Boekenclub de Zachte Kern, december: Afwijzing",
-    video: "media/boekenclub-december.mp4", poster: "img/boekenclub-december-poster.jpg",
+    title: "Boekenclub de Zachte Kern: Misdaad en straf",
+    video: "media/boekenclub-video.mp4", poster: "img/boekenclub-video-poster.jpg",
     account: "dariogoldbach", profile: "https://www.tiktok.com/@dariogoldbach", avatar: "img/avatar.jpg",
-    caption: "Dit is het k*tste boek wat ik ooit heb gelezen 📚",
+    caption: "Dit boek is 161 jaar oud...",
     // Na deze video komt altijd de Boekenclub-pagina, welke kant je ook op veegt.
     next: "boekenclub",
   },
