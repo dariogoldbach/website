@@ -1196,7 +1196,7 @@
       // Na game over veeg je niet meteen weg: wie uit reflex nog springt of bukt, blijft hier.
       // Kun je op het scorebord? Dan gaat de eerste veeg nog niet weg, de tweede wel.
       var calm = performance.now() + 1500, warned = false;
-      state.locked = guard;
+      state.locked = guard; guard._guard = true;
       function guard() {
         if (performance.now() < calm) return;
         if (!form.hidden && !sent && !warned) { warned = true; toast("Nog even je naam invullen? Veeg nog een keer om verder te gaan."); return; }
@@ -1541,29 +1541,63 @@
 
   // Een trackpad of Magic Mouse blijft na een veeg nog een tijd uitrollen (momentum).
   // Die naslepende events tellen niet als nieuwe veeg: het slot blijft dicht zolang ze
-  // binnenkomen, tot er even stilte is of je duidelijk opnieuw (harder) veegt.
+  // binnenkomen en afnemen. Het slot gaat open bij even stilte, of zodra de uitloop duidelijk
+  // weer aanzwelt of hard omhoog springt: dan ben je opnieuw aan het vegen.
+  // Een nieuwe veeg die nog tijdens de schuifanimatie begint, telt gewoon mee en gaat door
+  // zodra de pagina stilstaat, in plaats van stilletjes te verdwijnen.
   var wheelAcc = 0, wheelAxis = null, wheelLock = 0, wheelLast = 0, wheelRecent = [], wheelHeld = false;
+  var wheelPeak = 0, wheelLow = 0, wheelFell = false, wheelRise = 0, wheelPrevMag = 0, wheelSince = 0;
+  function wheelHold(now) {
+    wheelAcc = 0; wheelLock = now + 450; wheelHeld = true; wheelSince = now;
+    wheelPeak = 0; wheelLow = Infinity; wheelFell = false; wheelRise = 0;
+  }
+  var wheelWait = null;
+  function wheelFire() {
+    clearTimeout(wheelWait); wheelWait = null;
+    if (Math.abs(wheelAcc) <= 45 || wheelHeld) return;
+    // Nog aan het schuiven: onthouden, en gaan zodra het kan.
+    var now = performance.now();
+    if (state.busy || now < wheelLock) { wheelWait = setTimeout(wheelFire, Math.max(40, wheelLock - now)); return; }
+    var dir = wheelAxis === "x" ? (wheelAcc > 0 ? "left" : "right") : (wheelAcc > 0 ? "up" : "down");
+    if (state.locked) {
+      // Tijdens het spel doet scrollen niets. Na game over geldt dezelfde rem als bij de pijltjes
+      // (eerst je naam invullen?), maar daarna scrol je gewoon weer verder.
+      if (!state.locked._guard) { wheelAcc = 0; return; }
+      state.locked(dir);
+      if (state.locked) { wheelHold(now); return; }
+    }
+    go(dir);
+    wheelHold(now);
+  }
   window.addEventListener("wheel", function (e) {
     e.preventDefault();
+    // Firefox telt soms in regels of hele pagina's in plaats van pixels.
+    var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (window.innerHeight || 800) : 1;
+    var ddx = e.deltaX * unit, ddy = e.deltaY * unit;
     // Zijwaarts scrollen boven de covers schuift de carrousel, niet de pagina.
     var row = e.target.closest && e.target.closest(".pod-covers");
-    if (row && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { if (row._move) { row._stop(); row._move(row._pos() + e.deltaX, true); } return; }
-    var now = performance.now(), mag = Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY)), gap = now - wheelLast;
+    if (row && Math.abs(ddx) > Math.abs(ddy)) { if (row._move) { row._stop(); row._move(row._pos() + ddx, true); } return; }
+    var now = performance.now(), mag = Math.max(Math.abs(ddx), Math.abs(ddy)), gap = now - wheelLast;
     var prev = wheelRecent.length ? Math.max.apply(null, wheelRecent) : 0;
     wheelLast = now; wheelRecent.push(mag); if (wheelRecent.length > 6) wheelRecent.shift();
+    var rising = mag > wheelPrevMag, before = wheelPrevMag; wheelPrevMag = mag;
+    // Even stilte en dan opnieuw: een nieuwe veeg begint klein. Komt er na de stilte meteen weer
+    // een flinke tik binnen, dan is het nog dezelfde uitloop (die hapert soms even).
+    if (gap > 220 && (now >= wheelLock || mag < before * 0.5)) { wheelHeld = false; wheelAcc = 0; }
     if (wheelHeld) {
-      if (gap > 220 && now > wheelLock) wheelHeld = false;
-      else if (now > wheelLock && mag >= 12 && mag > prev * 2.5) wheelHeld = false;
-      else return;
+      wheelPeak = Math.max(wheelPeak, mag);
+      if (mag < wheelPeak * 0.35) wheelFell = true;
+      if (wheelFell) wheelLow = Math.min(wheelLow, mag);
+      wheelRise = rising ? wheelRise + 1 : 0;
+      var again = (now >= wheelLock && mag >= 12 && mag > prev * 2.5) ||
+        (wheelFell && now - wheelSince > 300 && wheelRise >= 3 && mag >= 12 && mag >= wheelLow * 2.5);
+      if (!again) return;
+      wheelHeld = false; wheelAcc = 0;
     }
-    if (state.busy || state.locked) return;
-    var ax = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "x" : "y";
+    var ax = Math.abs(ddx) > Math.abs(ddy) ? "x" : "y";
     if (ax !== wheelAxis) { wheelAxis = ax; wheelAcc = 0; }
-    wheelAcc += ax === "x" ? e.deltaX : e.deltaY;
-    if (Math.abs(wheelAcc) > 45) {
-      go(ax === "x" ? (wheelAcc > 0 ? "left" : "right") : (wheelAcc > 0 ? "up" : "down"));
-      wheelAcc = 0; wheelLock = now + 600; wheelHeld = true;
-    }
+    wheelAcc += ax === "x" ? ddx : ddy;
+    wheelFire();
   }, { passive: false });
 
   document.addEventListener("keydown", function (e) {
