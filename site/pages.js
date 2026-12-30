@@ -105,6 +105,14 @@ window.PAGES = [
     email: "contact@studiodario.nl",
   },
   {
+    id: "fhm-jaaroverzicht-2026", type: "video",
+    bg: "#000000", fg: "#ffffff",
+    title: "FHM: 2026, erg of mnu?",
+    video: "media/fhm-jaaroverzicht-2026.mp4", poster: "img/fhm-jaaroverzicht-2026-poster.jpg",
+    account: "dariogoldbach & @fhm_nederland", profile: "https://www.tiktok.com/@dariogoldbach", avatar: "img/avatar.jpg",
+    caption: "2026: erg of mnu? 🤷‍♂️",
+  },
+  {
     id: "boekenclub-december", type: "video",
     bg: "#000000", fg: "#ffffff",
     title: "Boekenclub de Zachte Kern, december: Afwijzing",
