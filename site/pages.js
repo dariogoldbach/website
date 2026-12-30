@@ -86,6 +86,7 @@ window.PAGES = [
     items: [
       { end: "2027-02-07T23:59:00+01:00", tag: "Een nieuw boek", when: "4 jan - 7 feb", what: "Schrijfretraite", where: "Hoi An, Vietnam" },
       { end: "2027-02-25T21:30:00+01:00", tag: "Community", when: "Donderdag 25 feb | 20:00 - 21:30", what: "Boekenclub de Zachte Kern", where: "hito, Scheveningen" },
+      { end: "2027-07-04T23:59:00+02:00", tag: "Optreden", when: "2 - 4 jul", what: "Wilde Weide", where: "Kraggenburg" },
       { end: "2027-08-22T23:59:00+02:00", tag: "Optreden", when: "20 - 22 aug", what: "Lowlands", where: "Biddinghuizen" },
     ],
   },
