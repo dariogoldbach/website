@@ -1546,9 +1546,9 @@
   // Een nieuwe veeg die nog tijdens de schuifanimatie begint, telt gewoon mee en gaat door
   // zodra de pagina stilstaat, in plaats van stilletjes te verdwijnen.
   var wheelAcc = 0, wheelAxis = null, wheelLock = 0, wheelLast = 0, wheelRecent = [], wheelHeld = false;
-  var wheelPeak = 0, wheelLow = 0, wheelFell = false, wheelRise = 0, wheelPrevMag = 0;
+  var wheelPeak = 0, wheelLow = 0, wheelFell = false, wheelRise = 0, wheelPrevMag = 0, wheelSince = 0;
   function wheelHold(now) {
-    wheelAcc = 0; wheelLock = now + 450; wheelHeld = true;
+    wheelAcc = 0; wheelLock = now + 450; wheelHeld = true; wheelSince = now;
     wheelPeak = 0; wheelLow = Infinity; wheelFell = false; wheelRise = 0;
   }
   var wheelWait = null;
@@ -1580,15 +1580,17 @@
     var now = performance.now(), mag = Math.max(Math.abs(ddx), Math.abs(ddy)), gap = now - wheelLast;
     var prev = wheelRecent.length ? Math.max.apply(null, wheelRecent) : 0;
     wheelLast = now; wheelRecent.push(mag); if (wheelRecent.length > 6) wheelRecent.shift();
-    var rising = mag > wheelPrevMag; wheelPrevMag = mag;
-    if (gap > 220) { wheelHeld = false; wheelAcc = 0; }
+    var rising = mag > wheelPrevMag, before = wheelPrevMag; wheelPrevMag = mag;
+    // Even stilte en dan opnieuw: een nieuwe veeg begint klein. Komt er na de stilte meteen weer
+    // een flinke tik binnen, dan is het nog dezelfde uitloop (die hapert soms even).
+    if (gap > 220 && (now >= wheelLock || mag < before * 0.5)) { wheelHeld = false; wheelAcc = 0; }
     if (wheelHeld) {
       wheelPeak = Math.max(wheelPeak, mag);
-      if (mag < wheelPeak * 0.6) wheelFell = true;
+      if (mag < wheelPeak * 0.35) wheelFell = true;
       if (wheelFell) wheelLow = Math.min(wheelLow, mag);
       wheelRise = rising ? wheelRise + 1 : 0;
       var again = (now >= wheelLock && mag >= 12 && mag > prev * 2.5) ||
-        (wheelFell && wheelRise >= 2 && mag >= 10 && mag >= wheelLow * 2);
+        (wheelFell && now - wheelSince > 300 && wheelRise >= 3 && mag >= 12 && mag >= wheelLow * 2.5);
       if (!again) return;
       wheelHeld = false; wheelAcc = 0;
     }
